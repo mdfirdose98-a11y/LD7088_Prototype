@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NUL LearnMate AI — An AI-powered learning and student experience platform for the National University of Lesotho, integrating Claude for Education.">
+    <meta name="theme-color" content="#4f46e5">
+    <title>NUL LearnMate AI — Your AI Study Companion</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Animated gradient background -->
+    <div class="bg-aurora" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Skip link for accessibility -->
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Onboarding overlay -->
+    <div class="onboarding" id="onboarding">
+        <div class="onb-card glass">
+            <div class="onb-illustration">
+                <div class="onb-spark">✦</div>
+            </div>
+            <h2>Welcome to <span class="gradient-text">LearnMate AI</span></h2>
+            <p>Your personal AI study companion at NUL — powered by Claude for Education. Get adaptive quizzes, smart study plans, and 24/7 academic support.</p>
+            <div class="onb-features">
+                <div><span class="onb-icon">✦</span> Personalised AI tutoring</div>
+                <div><span class="onb-icon">◷</span> Smart, adaptive scheduling</div>
+                <div><span class="onb-icon">◉</span> Collaborative study spaces</div>
+                <div><span class="onb-icon">♥</span> Well-being-first design</div>
+            </div>
+            <button class="btn-primary btn-lg" onclick="closeOnboarding()">Get Started →</button>
+            <small class="muted">Press <kbd>⌘K</kbd> any time to summon the AI.</small>
+        </div>
+    </div>
+
+    <!-- Command palette -->
+    <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="palette-card glass">
+            <div class="palette-input">
+                <span>⌕</span>
+                <input type="text" id="paletteInput" placeholder="Type a command, search, or ask Claude…" autocomplete="off">
+                <kbd>Esc</kbd>
+            </div>
+            <div class="palette-results" id="paletteResults"></div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar glass" aria-label="Main navigation">
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none">
+                    <defs>
+                        <linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40">
+                            <stop offset="0%" stop-color="#4f46e5"/>
+                            <stop offset="100%" stop-color="#06b6d4"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M20 3L5 10v12c0 8 6 13 15 14 9-1 15-6 15-14V10L20 3z" fill="url(#brandGrad)"/>
+                    <path d="M13 20l5 5 9-10" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1>LearnMate <span class="gradient-text">AI</span></h1>
+                <p>National University of Lesotho</p>
+            </div>
+        </div>
+
+        <nav class="nav" role="navigation">
+            <div class="nav-section">Learn</div>
+            <button class="nav-item active" data-view="dashboard" aria-current="page">
+                <span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span>
+            </button>
+            <button class="nav-item" data-view="assistant">
+                <span class="nav-icon">✦</span><span class="nav-text">AI Assistant</span>
+                <span class="nav-badge">New</span>
+            </button>
+            <button class="nav-item" data-view="planner">
+                <span class="nav-icon">◷</span><span class="nav-text">Study Planner</span>
+            </button>
+            <button class="nav-item" data-view="quizzes">
+                <span class="nav-icon">◈</span><span class="nav-text">Adaptive Quizzes</span>
+            </button>
+            <button class="nav-item" data-view="flashcards">
+                <span class="nav-icon">⛁</span><span class="nav-text">Flashcards</span>
+            </button>
+            <button class="nav-item" data-view="focus">
+                <span class="nav-icon">⏱</span><span class="nav-text">Focus Timer</span>
+            </button>
+
+            <div class="nav-section">Connect</div>
+            <button class="nav-item" data-view="collab">
+                <span class="nav-icon">◉</span><span class="nav-text">Collab Spaces</span>
+            </button>
+            <button class="nav-item" data-view="campus">
+                <span class="nav-icon">◐</span><span class="nav-text">Campus Hub</span>
+            </button>
+            <button class="nav-item" data-view="library">
+                <span class="nav-icon">▤</span><span class="nav-text">AI Library</span>
+            </button>
+            <button class="nav-item" data-view="career">
+                <span class="nav-icon">◆</span><span class="nav-text">Career</span>
+            </button>
+
+            <div class="nav-section">You</div>
+            <button class="nav-item" data-view="analytics">
+                <span class="nav-icon">◰</span><span class="nav-text">Insights</span>
+            </button>
+            <button class="nav-item" data-view="wellness">
+                <span class="nav-icon">♥</span><span class="nav-text">Wellness</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="streak-pill" title="7-day study streak">
+                <span class="flame">🔥</span> <strong>7</strong>
+            </div>
+            <div class="user-card">
+                <div class="avatar status-online" aria-hidden="true">F</div>
+                <div>
+                    <strong>Firdose</strong>
+                    <small>Level 12 · 2,340 XP</small>
+                </div>
+            </div>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">☾</button>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main id="main-content" class="main">
+
+        <header class="topbar">
+            <div class="search" onclick="openPalette()">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" placeholder="Search lectures, ask Claude, jump anywhere…" aria-label="Global search" readonly>
+                <kbd>⌘K</kbd>
+            </div>
+            <div class="topbar-actions">
+                <button class="icon-btn pulse" aria-label="AI suggestions" onclick="showToast('✦', '3 new AI suggestions waiting in your dashboard.')">
+                    <span aria-hidden="true">✦</span>
+                </button>
+                <button class="icon-btn" aria-label="Notifications" onclick="toggleNotif()">
+                    <span aria-hidden="true">◔</span>
+                    <span class="badge">3</span>
+                </button>
+                <button class="icon-btn" aria-label="Help" onclick="showToast('?', 'Tip: press ⌘K to open the command palette.')">?</button>
+            </div>
+        </header>
+
+        <!-- Notifications dropdown -->
+        <div class="notif-panel glass" id="notifPanel" hidden>
+            <h4>Notifications</h4>
+            <div class="notif-item"><span class="dot purple"></span><div><strong>Quiz reminder</strong><small>DB Systems test in 2 days · 12 cards waiting</small></div></div>
+            <div class="notif-item"><span class="dot blue"></span><div><strong>Claude completed your study plan</strong><small>Updated based on last quiz · review now</small></div></div>
+            <div class="notif-item"><span class="dot green"></span><div><strong>You unlocked "Week Warrior" badge!</strong><small>7-day study streak achieved · +200 XP</small></div></div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <section class="view active" data-view="dashboard">
+            <div class="hero-card glass">
+                <div class="hero-content">
+                    <div class="greeting-time" id="greetingTime">Tuesday, 19 May · 09:42</div>
+                    <h2>Hello, <span class="gradient-text">Firdose</span> 👋</h2>
+                    <p>You're <strong>70%</strong> toward this week's goal and on track for <strong>3.62 GPA</strong>. Claude scheduled a focused session on SQL Joins for you at 11:30.</p>
+                    <div class="hero-actions">
+                        <button class="btn-primary" onclick="switchView('assistant')">✦ Ask Claude</button>
+                        <button class="btn-glass" onclick="switchView('focus')">⏱ Start Focus Session</button>
+                    </div>
+                </div>
+                <div class="hero-stat">
+                    <svg class="ring" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.15)" stroke-width="10" fill="none"/>
+                        <circle cx="60" cy="60" r="50" stroke="url(#ringGrad)" stroke-width="10" fill="none" stroke-dasharray="314" stroke-dashoffset="94" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                        <defs>
+                            <linearGradient id="ringGrad" x1="0" y1="0" x2="120" y2="120">
+                                <stop offset="0%" stop-color="#a855f7"/>
+                                <stop offset="100%" stop-color="#06b6d4"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="ring-label"><strong>70%</strong><small>Weekly Goal</small></div>
+                </div>
+            </div>
+
+            <!-- KPI cards -->
+            <div class="kpi-grid">
+                <article class="card kpi grad-1">
+                    <div class="kpi-head"><span class="kpi-icon">📚</span><span class="kpi-label">Study Hours</span></div>
+                    <strong>14<small>/20</small></strong>
+                    <div class="progress"><div class="progress-bar" style="width:70%"></div></div>
+                    <small class="trend up">▲ 12% vs last week</small>
+                </article>
+                <article class="card kpi grad-2">
+                    <div class="kpi-head"><span class="kpi-icon">🎯</span><span class="kpi-label">GPA Projection</span></div>
+                    <strong>3.62</strong>
+                    <div class="progress"><div class="progress-bar" style="width:72%"></div></div>
+                    <small class="trend up">▲ on track for distinction</small>
+                </article>
+                <article class="card kpi grad-3">
+                    <div class="kpi-head"><span class="kpi-icon">🧠</span><span class="kpi-label">Mastery</span></div>
+                    <strong>82<small>%</small></strong>
+                    <div class="progress"><div class="progress-bar" style="width:82%"></div></div>
+                    <small class="trend">Algorithms needs review</small>
+                </article>
+                <article class="card kpi grad-4">
+                    <div class="kpi-head"><span class="kpi-icon">♥</span><span class="kpi-label">Well-being</span></div>
+                    <strong>7.4<small>/10</small></strong>
+                    <div class="progress"><div class="progress-bar warn" style="width:74%"></div></div>
+                    <small class="trend down">↓ sleep below target</small>
+                </article>
+            </div>
+
+            <div class="two-col">
+                <article class="card">
+                    <header class="card-head">
+                        <h3>Today's AI-Generated Plan</h3>
+                        <span class="tag glow">✦ Claude</span>
+                    </header>
+                    <ol class="timeline">
+                        <li class="done">
+                            <span class="time">09:00</span>
+                            <div>
+                                <strong>Database Systems — Lecture</strong>
+                                <p class="muted">Room S4, Roma Campus · Prof. Letsie</p>
+                            </div>
+                            <span class="status-pill done">Done</span>
+                        </li>
+                        <li class="focus">
+                            <span class="time">11:30</span>
+                            <div>
+                                <strong>🎯 Deep Focus: SQL Joins Practice</strong>
+                                <p class="muted">45 min · Adaptive quiz queued · weak topic detected</p>
+                                <button class="btn-ghost" onclick="switchView('focus')">Start session →</button>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="time">14:00</span>
+                            <div>
+                                <strong>Group: SE Project</strong>
+                                <p class="muted">3 collaborators · AI summary of last meeting ready</p>
+                                <button class="btn-ghost" onclick="switchView('collab')">Open room →</button>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="time">17:00</span>
+                            <div>
+                                <strong>Wellness break — 20-min walk</strong>
+                                <p class="muted">Suggested: you've been sedentary 4h</p>
+                            </div>
+                        </li>
+                    </ol>
+                </article>
+
+                <article class="card">
+                    <header class="card-head">
+                        <h3>For You</h3>
+                        <span class="tag">AI-Curated</span>
+                    </header>
+                    <ul class="rec-list">
+                        <li>
+                            <span class="rec-pill event">Event</span>
+                            <div>
+                                <strong>Tech Innovation Week — Day 2</strong>
+                                <small>Today · 16:00 · Mofolo Library · 240 attending</small>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="rec-pill study">Study</span>
+                            <div>
+                                <strong>"Visual Guide to B-Trees" — 12 min</strong>
+                                <small>Matches your weak topic in DB</small>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="rec-pill peer">Peer</span>
+                            <div>
+                                <strong>Nthabiseng is studying Algorithms</strong>
+                                <small>Same test Friday — join study room?</small>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="rec-pill wellbeing">Wellbeing</span>
+                            <div>
+                                <strong>Free counselling — Thursday</strong>
+                                <small>Confidential · Student Wellness Centre</small>
+                            </div>
+                        </li>
+                    </ul>
+                </article>
+            </div>
+
+            <!-- Gamification strip -->
+            <article class="card gamify-card">
+                <header class="card-head">
+                    <h3>Your Journey</h3>
+                    <span class="tag">Level 12 · 2,340 XP</span>
+                </header>
+                <div class="xp-bar"><div style="width:64%"></div><span>640 / 1000 XP to Level 13</span></div>
+                <div class="badges">
+                    <div class="badge-item earned" title="7-day streak"><span>🔥</span><small>Week Warrior</small></div>
+                    <div class="badge-item earned" title="Top 10% quiz scores"><span>🎯</span><small>Sharpshooter</small></div>
+                    <div class="badge-item earned" title="Helped 5 peers"><span>🤝</span><small>Mentor</small></div>
+                    <div class="badge-item earned" title="100% attendance"><span>⭐</span><small>Dedicated</small></div>
+                    <div class="badge-item" title="Locked"><span>🏆</span><small>Champion</small></div>
+                    <div class="badge-item" title="Locked"><span>🚀</span><small>Innovator</small></div>
+                </div>
+            </article>
+        </section>
+
+        <!-- AI ASSISTANT -->
+        <section class="view" data-view="assistant">
+            <div class="page-head">
+                <div>
+                    <h2>✦ AI Study Assistant</h2>
+                    <p class="muted">Powered by <strong>Claude for Education</strong> · Built to grow your thinking, not replace it.</p>
+                </div>
+                <div class="assistant-modes">
+                    <button class="mode active">💡 Tutor</button>
+                    <button class="mode">📝 Essay Helper</button>
+                    <button class="mode">🔬 Research</button>
+                </div>
+            </div>
+
+            <div class="chat-wrap glass">
+                <div class="chat" id="chat" aria-live="polite">
+                    <div class="msg ai">
+                        <div class="msg-avatar ai-av">✦</div>
+                        <div class="msg-body">
+                            <p>Hello Firdose! I see you have a Database Systems quiz on Friday. Rather than just give answers, I'll help you understand. What feels least clear right now — <em>normalisation</em>, <em>SQL joins</em>, or <em>indexing</em>?</p>
+                            <div class="chip-row">
+                                <button class="chip" onclick="sendMsg('Explain SQL joins with an example')">SQL joins</button>
+                                <button class="chip" onclick="sendMsg('I need help with 3NF normalisation')">3NF normalisation</button>
+                                <button class="chip" onclick="sendMsg('How do indexes affect query speed?')">Indexing</button>
+                                <button class="chip" onclick="sendMsg('Generate a 5-question practice quiz')">Quiz me</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <form class="chat-input" id="chatForm" onsubmit="event.preventDefault(); handleSend();">
+                    <button type="button" class="icon-btn" aria-label="Attach file" onclick="showToast('⊕', 'File upload — coming in v2.')">⊕</button>
+                    <input type="text" id="chatBox" placeholder="Ask anything — coursework, research, exam prep…" aria-label="Message to AI">
+                    <button type="button" class="icon-btn" aria-label="Voice input" onclick="toggleVoice()" id="voiceBtn">⏺</button>
+                    <button type="submit" class="btn-primary">Send →</button>
+                </form>
+                <div class="prompt-shortcuts">
+                    <button class="shortcut" onclick="sendMsg('Summarise my last lecture notes')">📄 Summarise notes</button>
+                    <button class="shortcut" onclick="sendMsg('Create flashcards from chapter 5')">⛁ Make flashcards</button>
+                    <button class="shortcut" onclick="sendMsg('Explain this like I am 12')">🎓 ELI12</button>
+                    <button class="shortcut" onclick="sendMsg('Help me outline a research essay')">📝 Essay outline</button>
+                </div>
+                <p class="disclaimer">⚠ Claude promotes academic integrity. It will help you learn — not do your assignments for you.</p>
+            </div>
+        </section>
+
+        <!-- STUDY PLANNER -->
+        <section class="view" data-view="planner">
+            <div class="page-head">
+                <div>
+                    <h2>◷ Study Planner</h2>
+                    <p class="muted">Adaptive schedule built from your courses, deadlines, learning pace and energy patterns.</p>
+                </div>
+                <button class="btn-primary" onclick="regeneratePlan()">⟳ Regenerate with AI</button>
+            </div>
+
+            <div class="planner-grid">
+                <div class="day-col"><h4>Mon</h4>
+                    <div class="block dbs">DB Lecture<br><small>09:00</small></div>
+                    <div class="block focus">Focus: SQL<br><small>11:30</small></div>
+                    <div class="block algo">Algorithms<br><small>14:00</small></div>
+                </div>
+                <div class="day-col today"><h4>Tue · Today</h4>
+                    <div class="block dbs">DB Lab<br><small>10:00</small></div>
+                    <div class="block focus">Focus: B-Trees<br><small>13:00</small></div>
+                    <div class="block wellbeing">Walk<br><small>17:00</small></div>
+                </div>
+                <div class="day-col"><h4>Wed</h4>
+                    <div class="block se">SE Project<br><small>09:00</small></div>
+                    <div class="block algo">Algo Quiz<br><small>11:00</small></div>
+                </div>
+                <div class="day-col"><h4>Thu</h4>
+                    <div class="block focus">Review: DB<br><small>09:00</small></div>
+                    <div class="block dbs">DB Lecture<br><small>14:00</small></div>
+                </div>
+                <div class="day-col"><h4>Fri</h4>
+                    <div class="block exam">DB Test 📝<br><small>10:00</small></div>
+                    <div class="block wellbeing">Rest<br><small>14:00</small></div>
+                </div>
+                <div class="day-col"><h4>Sat</h4>
+                    <div class="block se">SE Group<br><small>10:00</small></div>
+                </div>
+                <div class="day-col"><h4>Sun</h4>
+                    <div class="block wellbeing">Reflect<br><small>18:00</small></div>
+                </div>
+            </div>
+
+            <article class="card insight">
+                <div class="insight-icon">✦</div>
+                <div>
+                    <strong>AI Insight</strong>
+                    <p>You learn best on <strong>Tuesday and Thursday mornings</strong> — your quiz scores are 23% higher then. I've front-loaded difficult topics into those slots. Friday is intentionally light because of the test.</p>
+                </div>
+            </article>
+        </section>
+
+        <!-- QUIZZES -->
+        <section class="view" data-view="quizzes">
+            <div class="page-head">
+                <div>
+                    <h2>◈ Adaptive Quiz — Database Systems</h2>
+                    <p class="muted">Questions adapt to your performance · Detailed AI feedback after each answer</p>
+                </div>
+                <span class="tag">Question 3 of 10 · Medium</span>
+            </div>
+
+            <article class="card quiz-card glass">
+                <div class="quiz-progress"><div style="width:30%"></div></div>
+                <div class="quiz-meta">
+                    <span>⏱ 00:42</span>
+                    <span>Streak: 🔥 2</span>
+                    <span>+15 XP per correct</span>
+                </div>
+                <h3>Which SQL join returns all rows from the left table and matched rows from the right table?</h3>
+                <div class="quiz-options" id="quizOptions">
+                    <button class="quiz-opt" data-correct="false" onclick="checkAnswer(this, 'A')">
+                        <span class="opt-letter">A</span> INNER JOIN
+                    </button>
+                    <button class="quiz-opt" data-correct="true" onclick="checkAnswer(this, 'B')">
+                        <span class="opt-letter">B</span> LEFT OUTER JOIN
+                    </button>
+                    <button class="quiz-opt" data-correct="false" onclick="checkAnswer(this, 'C')">
+                        <span class="opt-letter">C</span> RIGHT OUTER JOIN
+                    </button>
+                    <button class="quiz-opt" data-correct="false" onclick="checkAnswer(this, 'D')">
+                        <span class="opt-letter">D</span> CROSS JOIN
+                    </button>
+                </div>
+                <div class="quiz-feedback" id="quizFeedback" hidden></div>
+            </article>
+        </section>
+
+        <!-- FLASHCARDS -->
+        <section class="view" data-view="flashcards">
+            <div class="page-head">
+                <div>
+                    <h2>⛁ AI Flashcards</h2>
+                    <p class="muted">Spaced-repetition cards generated by Claude from your notes. Click to flip.</p>
+                </div>
+                <button class="btn-primary" onclick="generateFlashcards()">✦ Generate from notes</button>
+            </div>
+
+            <div class="flash-stats">
+                <div><strong>32</strong><small>total cards</small></div>
+                <div><strong>18</strong><small>mastered</small></div>
+                <div><strong>9</strong><small>learning</small></div>
+                <div><strong>5</strong><small>to review today</small></div>
+            </div>
+
+            <div class="flashcard-deck">
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flash-front">
+                        <small>DB Systems</small>
+                        <h3>What is a B-Tree index?</h3>
+                        <small class="muted">Click to reveal</small>
+                    </div>
+                    <div class="flash-back">
+                        <p>A balanced tree data structure that keeps data sorted and allows searches, insertions and deletions in <strong>O(log n)</strong> time — used in most relational databases.</p>
+                    </div>
+                </div>
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flash-front">
+                        <small>Algorithms</small>
+                        <h3>Big-O of binary search?</h3>
+                        <small class="muted">Click to reveal</small>
+                    </div>
+                    <div class="flash-back">
+                        <p><strong>O(log n)</strong> — each step halves the search space. Requires the input array to be sorted.</p>
+                    </div>
+                </div>
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flash-front">
+                        <small>Software Eng</small>
+                        <h3>What is technical debt?</h3>
+                        <small class="muted">Click to reveal</small>
+                    </div>
+                    <div class="flash-back">
+                        <p>The implied cost of additional rework caused by choosing an easy solution now instead of a better approach that would take longer.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flash-actions">
+                <button class="btn-ghost">😕 Hard</button>
+                <button class="btn-ghost">😐 Medium</button>
+                <button class="btn-ghost">😄 Easy</button>
+            </div>
+        </section>
+
+        <!-- FOCUS TIMER -->
+        <section class="view" data-view="focus">
+            <div class="page-head">
+                <div>
+                    <h2>⏱ Focus Timer</h2>
+                    <p class="muted">Pomodoro-style deep work · Claude pauses notifications and curates your next break.</p>
+                </div>
+            </div>
+
+            <div class="focus-stage glass">
+                <div class="focus-tabs">
+                    <button class="ftab active" data-min="25">25 · Focus</button>
+                    <button class="ftab" data-min="5">5 · Short break</button>
+                    <button class="ftab" data-min="15">15 · Long break</button>
+                </div>
+
+                <div class="focus-ring">
+                    <svg viewBox="0 0 240 240">
+                        <circle cx="120" cy="120" r="105" stroke="rgba(255,255,255,.1)" stroke-width="14" fill="none"/>
+                        <circle id="focusRingCircle" cx="120" cy="120" r="105" stroke="url(#focusGrad)" stroke-width="14" fill="none" stroke-dasharray="660" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 120 120)"/>
+                        <defs>
+                            <linearGradient id="focusGrad" x1="0" y1="0" x2="240" y2="240">
+                                <stop offset="0%" stop-color="#a855f7"/>
+                                <stop offset="100%" stop-color="#06b6d4"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="focus-display">
+                        <div class="focus-time" id="focusTime">25:00</div>
+                        <small id="focusLabel">Ready to focus</small>
+                    </div>
+                </div>
+
+                <div class="focus-controls">
+                    <button class="btn-glass" onclick="resetFocus()">↺ Reset</button>
+                    <button class="btn-primary btn-lg" id="focusBtn" onclick="toggleFocus()">▶ Start</button>
+                    <button class="btn-glass" onclick="skipFocus()">⏭ Skip</button>
+                </div>
+
+                <div class="focus-task">
+                    <span class="muted">Working on:</span>
+                    <strong>SQL Joins practice</strong>
+                </div>
+            </div>
+
+            <div class="focus-stats kpi-grid">
+                <article class="card kpi grad-1">
+                    <span class="kpi-label">Today</span>
+                    <strong>3<small> sessions</small></strong>
+                    <small class="muted">1h 15m focused</small>
+                </article>
+                <article class="card kpi grad-2">
+                    <span class="kpi-label">This week</span>
+                    <strong>14<small> sessions</small></strong>
+                    <small class="muted">5h 50m focused</small>
+                </article>
+                <article class="card kpi grad-3">
+                    <span class="kpi-label">Best streak</span>
+                    <strong>12<small> days</small></strong>
+                    <small class="muted">Keep going!</small>
+                </article>
+            </div>
+        </section>
+
+        <!-- COLLAB -->
+        <section class="view" data-view="collab">
+            <div class="page-head">
+                <div>
+                    <h2>◉ Collaborative Spaces</h2>
+                    <p class="muted">Group rooms with AI moderation, shared notes, and auto-summaries</p>
+                </div>
+                <button class="btn-primary">+ New Space</button>
+            </div>
+
+            <div class="collab-grid">
+                <article class="card collab-card">
+                    <div class="collab-banner grad-1"></div>
+                    <header class="card-head">
+                        <h3>SE Final Project</h3>
+                        <span class="tag live">● 3 online</span>
+                    </header>
+                    <div class="avatars">
+                        <span class="avatar sm">NK</span>
+                        <span class="avatar sm">PT</span>
+                        <span class="avatar sm">LM</span>
+                        <span class="avatar sm overlay">+1</span>
+                    </div>
+                    <p class="muted">📝 Last AI summary: "Team agreed on React + Firebase. Open issue: authentication flow."</p>
+                    <button class="btn-ghost">Open room →</button>
+                </article>
+                <article class="card collab-card">
+                    <div class="collab-banner grad-2"></div>
+                    <header class="card-head">
+                        <h3>Algorithms Study Group</h3>
+                        <span class="tag">8 members</span>
+                    </header>
+                    <div class="avatars">
+                        <span class="avatar sm">RS</span>
+                        <span class="avatar sm">NM</span>
+                        <span class="avatar sm">F</span>
+                    </div>
+                    <p class="muted">📝 AI shared 4 Big-O complexity problems yesterday.</p>
+                    <button class="btn-ghost">Open room →</button>
+                </article>
+                <article class="card collab-card">
+                    <div class="collab-banner grad-3"></div>
+                    <header class="card-head">
+                        <h3>DB Quiz Prep — Friday</h3>
+                        <span class="tag">5 members</span>
+                    </header>
+                    <div class="avatars">
+                        <span class="avatar sm">NT</span>
+                        <span class="avatar sm">KL</span>
+                    </div>
+                    <p class="muted">📝 AI flashcard set generated — 32 cards ready.</p>
+                    <button class="btn-ghost">Open room →</button>
+                </article>
+                <article class="card collab-card add-card" onclick="showToast('+', 'New space wizard — coming next.')">
+                    <span>+</span>
+                    <p>Create a new study space</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- CAMPUS -->
+        <section class="view" data-view="campus">
+            <div class="page-head">
+                <div>
+                    <h2>◐ Campus Hub</h2>
+                    <p class="muted">Events, news and opportunities — AI-ranked by your interests</p>
+                </div>
+            </div>
+
+            <div class="filter-row">
+                <button class="filter active">All</button>
+                <button class="filter">Academic</button>
+                <button class="filter">Cultural</button>
+                <button class="filter">Sports</button>
+                <button class="filter">Career</button>
+                <button class="filter">Wellness</button>
+            </div>
+
+            <div class="event-grid">
+                <article class="card event-card">
+                    <div class="event-banner grad-1">
+                        <div class="event-date"><span>19</span> May</div>
+                    </div>
+                    <h4>Tech Innovation Week — Hackathon</h4>
+                    <p class="muted">16:00 · Thomas Mofolo Library · 240 attending</p>
+                    <p class="ai-note">✦ <em>Matches your interests in software engineering — recruiters from Vodacom present.</em></p>
+                    <button class="btn-ghost">RSVP</button>
+                </article>
+                <article class="card event-card">
+                    <div class="event-banner grad-2">
+                        <div class="event-date"><span>21</span> May</div>
+                    </div>
+                    <h4>Research Methods Workshop</h4>
+                    <p class="muted">14:00 · Lecture Hall A · Free</p>
+                    <p class="ai-note">✦ <em>Recommended for your final-year project preparation.</em></p>
+                    <button class="btn-ghost">RSVP</button>
+                </article>
+                <article class="card event-card">
+                    <div class="event-banner grad-3">
+                        <div class="event-date"><span>23</span> May</div>
+                    </div>
+                    <h4>NUL Cultural Day</h4>
+                    <p class="muted">10:00 · Main Quad · Free</p>
+                    <p class="ai-note">✦ <em>Featuring Sesotho music, traditional cuisine, and dance.</em></p>
+                    <button class="btn-ghost">RSVP</button>
+                </article>
+                <article class="card event-card">
+                    <div class="event-banner grad-4">
+                        <div class="event-date"><span>25</span> May</div>
+                    </div>
+                    <h4>Career Fair — Tech Sector</h4>
+                    <p class="muted">09:00 · Sports Hall · 32 employers</p>
+                    <p class="ai-note">✦ <em>Vodacom, Econet, Standard Bank attending — let me polish your CV?</em></p>
+                    <button class="btn-ghost">RSVP</button>
+                </article>
+            </div>
+        </section>
+
+        <!-- LIBRARY -->
+        <section class="view" data-view="library">
+            <div class="page-head">
+                <div>
+                    <h2>▤ AI Library</h2>
+                    <p class="muted">Search NUL's library + open repositories. Claude summarises, cites and verifies sources.</p>
+                </div>
+            </div>
+
+            <div class="lib-search glass">
+                <input type="search" placeholder="e.g. 'recent papers on AI ethics in African higher education'…">
+                <button class="btn-primary">✦ Smart Search</button>
+            </div>
+
+            <div class="lib-results">
+                <article class="card lib-item">
+                    <div class="lib-type">📄 Journal article · Open access</div>
+                    <h4>AI in African Higher Education: Opportunities and Equity Concerns</h4>
+                    <p class="muted">Mokoena, T. · Journal of African ICT · 2025 · cited 42×</p>
+                    <p class="ai-summary">✦ <em>Argues low-bandwidth design is critical for AI adoption in SADC universities. Relevant to your essay on AI access.</em></p>
+                    <div class="lib-actions">
+                        <button class="chip">📥 Save to library</button>
+                        <button class="chip">📝 Cite (APA)</button>
+                        <button class="chip">📄 Summarise</button>
+                    </div>
+                </article>
+                <article class="card lib-item">
+                    <div class="lib-type">📘 Book chapter · NUL collection</div>
+                    <h4>Database Internals — Chapter 4: B-Trees and Indexing</h4>
+                    <p class="muted">Petrov, A. · O'Reilly · 2019</p>
+                    <p class="ai-summary">✦ <em>Directly relevant to your DB Systems test Friday — Claude can generate practice questions.</em></p>
+                    <div class="lib-actions">
+                        <button class="chip">📥 Save</button>
+                        <button class="chip">⛁ Make flashcards</button>
+                        <button class="chip">❓ Quiz me</button>
+                    </div>
+                </article>
+                <article class="card lib-item">
+                    <div class="lib-type">🎥 Lecture recording · NUL</div>
+                    <h4>Software Engineering Lecture 9 — Agile in Practice</h4>
+                    <p class="muted">Dr. Khoali · 2026-05-12 · 48 min</p>
+                    <p class="ai-summary">✦ <em>Transcribed and summarised by Claude. Key terms extracted for revision.</em></p>
+                    <div class="lib-actions">
+                        <button class="chip">▶ Play</button>
+                        <button class="chip">📝 Read transcript</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- CAREER -->
+        <section class="view" data-view="career">
+            <div class="page-head">
+                <div>
+                    <h2>◆ Career Centre</h2>
+                    <p class="muted">AI-matched opportunities, CV review, and mock interviews — all in one place.</p>
+                </div>
+                <button class="btn-primary">✦ Review my CV</button>
+            </div>
+
+            <div class="career-grid">
+                <article class="card career-card hot">
+                    <div class="job-head">
+                        <span class="job-logo">V</span>
+                        <div>
+                            <h4>Junior Software Engineer</h4>
+                            <small class="muted">Vodacom Lesotho · Maseru · Full-time</small>
+                        </div>
+                        <span class="match">94% match</span>
+                    </div>
+                    <p class="muted">Stack: React, Node.js, PostgreSQL · Graduate programme · Apply by 30 May</p>
+                    <div class="lib-actions">
+                        <button class="chip">📥 Save</button>
+                        <button class="chip">📄 Apply</button>
+                        <button class="chip">✦ Coach me</button>
+                    </div>
+                </article>
+                <article class="card career-card">
+                    <div class="job-head">
+                        <span class="job-logo green">E</span>
+                        <div>
+                            <h4>Data Analyst Intern</h4>
+                            <small class="muted">Econet · Hybrid · 6 months</small>
+                        </div>
+                        <span class="match">88% match</span>
+                    </div>
+                    <p class="muted">Python, SQL, Power BI · Stipend included</p>
+                </article>
+                <article class="card career-card">
+                    <div class="job-head">
+                        <span class="job-logo blue">S</span>
+                        <div>
+                            <h4>IT Graduate Trainee</h4>
+                            <small class="muted">Standard Lesotho Bank · Maseru</small>
+                        </div>
+                        <span class="match">76% match</span>
+                    </div>
+                    <p class="muted">Two-year rotational programme</p>
+                </article>
+            </div>
+
+            <article class="card insight">
+                <div class="insight-icon">✦</div>
+                <div>
+                    <strong>Career Tip from Claude</strong>
+                    <p>Three of your high-match roles use <strong>React</strong>. Your Software Engineering project is a great portfolio piece — want help writing a 2-minute pitch about it for your CV?</p>
+                </div>
+            </article>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="view" data-view="analytics">
+            <div class="page-head">
+                <div>
+                    <h2>◰ Insights</h2>
+                    <p class="muted">Your academic journey, visualised — with care for the whole person.</p>
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <article class="card kpi grad-1">
+                    <span class="kpi-label">Mastery</span>
+                    <strong>78<small>%</small></strong>
+                    <div class="progress"><div class="progress-bar" style="width:78%"></div></div>
+                </article>
+                <article class="card kpi grad-2">
+                    <span class="kpi-label">Attendance</span>
+                    <strong>94<small>%</small></strong>
+                    <div class="progress"><div class="progress-bar" style="width:94%"></div></div>
+                </article>
+                <article class="card kpi grad-3">
+                    <span class="kpi-label">Sleep avg</span>
+                    <strong>6.4<small> hrs</small></strong>
+                    <div class="progress"><div class="progress-bar warn" style="width:64%"></div></div>
+                </article>
+                <article class="card kpi grad-4">
+                    <span class="kpi-label">Stress</span>
+                    <strong>Moderate</strong>
+                    <div class="progress"><div class="progress-bar warn" style="width:55%"></div></div>
+                </article>
+            </div>
+
+            <article class="card">
+                <header class="card-head">
+                    <h3>Performance by Module</h3>
+                    <span class="tag">Semester 2</span>
+                </header>
+                <div class="bar-chart" role="img" aria-label="Performance per module">
+                    <div class="bar"><div class="bar-fill" style="height:85%"><span>85%</span></div><small>DB Systems</small></div>
+                    <div class="bar"><div class="bar-fill" style="height:72%"><span>72%</span></div><small>Algorithms</small></div>
+                    <div class="bar"><div class="bar-fill" style="height:91%"><span>91%</span></div><small>SE</small></div>
+                    <div class="bar"><div class="bar-fill" style="height:68%"><span>68%</span></div><small>Networks</small></div>
+                    <div class="bar"><div class="bar-fill" style="height:80%"><span>80%</span></div><small>HCI</small></div>
+                </div>
+            </article>
+
+            <div class="two-col">
+                <article class="card">
+                    <header class="card-head">
+                        <h3>Study Time Heatmap</h3>
+                        <span class="tag">Last 5 weeks</span>
+                    </header>
+                    <div class="heatmap" id="heatmap"></div>
+                    <div class="heatmap-legend">
+                        <small>Less</small>
+                        <span class="hm-key l0"></span>
+                        <span class="hm-key l1"></span>
+                        <span class="hm-key l2"></span>
+                        <span class="hm-key l3"></span>
+                        <span class="hm-key l4"></span>
+                        <small>More</small>
+                    </div>
+                </article>
+
+                <article class="card insight">
+                    <div class="insight-icon">✦</div>
+                    <div>
+                        <strong>AI Reflection</strong>
+                        <p>Your scores in <strong>Networks</strong> dipped after week 5 — around the time your sleep dropped. Consider booking a free wellness session. Strong upward trend in <strong>Software Engineering</strong>: keep the group study rhythm.</p>
+                        <small class="muted">🔒 Well-being data stays on your device unless you choose to share it.</small>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- WELLNESS -->
+        <section class="view" data-view="wellness">
+            <div class="page-head">
+                <div>
+                    <h2>♥ Wellness Check-in</h2>
+                    <p class="muted">Your mind matters as much as your marks. Private, judgement-free, encrypted on-device.</p>
+                </div>
+            </div>
+
+            <article class="card mood-card glass">
+                <h3>How are you feeling right now?</h3>
+                <div class="mood-row">
+                    <button class="mood" data-mood="great">😄<small>Great</small></button>
+                    <button class="mood" data-mood="good">🙂<small>Good</small></button>
+                    <button class="mood" data-mood="ok">😐<small>Okay</small></button>
+                    <button class="mood" data-mood="low">😔<small>Low</small></button>
+                    <button class="mood" data-mood="stressed">😖<small>Stressed</small></button>
+                </div>
+            </article>
+
+            <div class="two-col">
+                <article class="card">
+                    <header class="card-head">
+                        <h3>Mindful Minute</h3>
+                        <span class="tag">Free</span>
+                    </header>
+                    <div class="breath" onclick="this.classList.toggle('running')">
+                        <div class="breath-circle"></div>
+                        <p>Click to start guided breathing</p>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <header class="card-head">
+                        <h3>Support Resources</h3>
+                    </header>
+                    <ul class="support-list">
+                        <li><span>☎</span><div><strong>NUL Counselling Centre</strong><small>Free · Confidential · +266 5221 3000</small></div></li>
+                        <li><span>💬</span><div><strong>Peer support chat</strong><small>Anonymous · Trained student listeners</small></div></li>
+                        <li><span>🌙</span><div><strong>Sleep tips library</strong><small>Sesotho & English audio guides</small></div></li>
+                        <li><span>🆘</span><div><strong>24/7 crisis line</strong><small>+266 800 22 200</small></div></li>
+                    </ul>
+                </article>
+            </div>
+
+            <article class="card insight">
+                <div class="insight-icon">✦</div>
+                <div>
+                    <strong>From Claude (private)</strong>
+                    <p>You've logged "stressed" 4 times this week, mostly before evening study sessions. Would lowering Friday's workload by one task help? I can re-plan in seconds.</p>
+                    <button class="btn-ghost">Yes, re-plan →</button>
+                </div>
+            </article>
+        </section>
+
+    </main>
+
+    <!-- FAB -->
+    <button class="fab" onclick="switchView('assistant')" aria-label="Open AI assistant">
+        <span>✦</span>
+        <span class="fab-tooltip">Ask Claude</span>
+    </button>
+
+    <script src="app.js"></script>
+</body>
+</html>
